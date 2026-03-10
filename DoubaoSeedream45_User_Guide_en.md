@@ -1,30 +1,29 @@
-# DoubaoSeedream45 User Guide (UE5)
+# NanoBanana2 User Guide (UE5)
 
 ## 1. Overview
 
-`DoubaoSeedream45` is a UE5 plugin for Doubao Seedream image generation, with Runtime and Editor modules:
+`NanoBanana2` is a UE5 Gemini image generation plugin with both Runtime and Editor modules:
 
-- `DoubaoSeedream45` (Runtime): async Blueprint actions, request/result types, history/prompt library helpers, image split tools.
-- `DoubaoSeedream45Editor` (Editor): full control panel UI (CN/EN switch, reference image set, queue, history, prompt library, split preview).
+- `NanoBanana2` (Runtime): async Blueprint nodes, generation requests/results, history/prompt library helpers, image split tools.
+- `NanoBanana2Editor` (Editor): full control panel UI (CN/EN switch, reference image workflow, queue, history, prompt library, split preview).
 
 Core capabilities:
 
 - API key verification
-- Single image generation with cancel support
+- Text-to-image and image-guided generation (multi-reference images)
+- SSE streaming generation (text/image chunks)
 - Batch queue generation
-- Prompt rewriting (style + sampling controls)
-- Stream-style node wrapper (currently fallback-based)
-- Multi-reference input (local paths and URLs)
+- Prompt rewriting with retries and fallback model
 - History and prompt library management
-- Image split and tile preview
+- Image splitting with custom ratios
 
 ---
 
 ## 2. Install and Enable
 
-1. Place the plugin in: `YourProject/Plugins/DoubaoSeedream45`
-2. Enable it in `Edit -> Plugins`
-3. Restart UE if prompted
+1. Put the plugin under your project: `YourProject/Plugins/NanoBanana2`
+2. Open UE5, enable the plugin in `Edit -> Plugins`
+3. Restart the editor if needed
 
 ---
 
@@ -32,75 +31,88 @@ Core capabilities:
 
 Open from:
 
-- `Window -> DoubaoSeedream45`
+- `Window -> NanoBanana2`
 
 ---
 
 ## 4. Quick Start
 
-1. Enter and verify your Doubao API key.
-2. Enter prompt text.
-3. Optionally add reference images (local files or URLs, multiple supported).
-4. Configure model, resolution, aspect ratio, watermark, and output directory.
+1. Enter your Gemini API key and verify it.
+2. Enter your prompt.
+3. Optionally add one or more reference images. `Browse` and `Capture VP` both append to the existing set.
+4. Choose model, resolution, aspect ratio, and output directory.
 5. Click generate.
 6. Result is saved automatically and added to history.
 
 Notes:
 
-- Reference images are optional.
-- Retry behavior is controlled by `MaxRetries`.
+- Generation works even without reference images.
+- Retry is controlled by `MaxRetries`.
 
 ---
 
-## 5. Editor Panel Features
+## 5. Panel Features
 
 ### 5.1 API Key and Language
 
-- API key input and verification state
-- Chinese/English UI switch
+- API key visibility toggle and verification status
+- Chinese/English UI switching
 
-### 5.2 Reference Image Set (Grid)
+### 5.2 Reference Images (Multi-image + Viewport Capture)
 
-- Multi-image reference set management.
-- Supports local file paths and URLs.
-- Per-image enable/disable for generation.
-- Includes `Enable All`, `Disable All`, and remove actions.
-- Supports adding reference images from history.
+- Multiple local reference images are supported.
+- The old read-only path textbox is removed; references are managed via buttons + tag list.
+- `Browse` and `Capture VP` append into the current reference set (no implicit clear).
+- Import from disk or reuse from history.
+- Remove specific images from the current reference set.
+- Empty reference set is valid (prompt-only generation).
+- `Capture VP` also records viewport pose (location/rotation/FOV). The pose can be linked to generated history records.
 
-### 5.3 Single Generation and Cancel
+### 5.3 Single Generation
 
-- Run one generation request with current settings.
-- Use `Cancel Current Generation` to stop the active request in the editor panel.
+- Sends one request with current settings.
+- Returns status, retry count, token info, estimated cost, response text, and saved image path.
+- `AI Rewrite` is now placed inside the prompt editor area (top-right).
+- `Open Latest Image` button has been removed from the center workspace.
 
-### 5.4 Queue Generation
+### 5.4 Streaming Generation
 
-- Build and process multiple requests in order.
-- Per-item progress callback and final queue completion callback.
-- Queue items can be removed.
+- Emits text/image chunks progressively.
+- Useful for live UI updates while generation is running.
 
-### 5.5 Prompt Rewrite
+### 5.5 Queue Generation
 
-- Rewrite prompt by style mode and sampling parameters.
-- Supports fallback model and retry logic.
+- Build a queue of requests.
+- Per-item completion callback and final queue completion callback.
+- Queue items can be removed from the UI.
 
-### 5.6 History
+### 5.6 Prompt Rewrite
 
-- Stores file path, thumbnail path, prompt, model, and timestamp.
-- Search, remove record, delete file, and double-click to apply.
+- Rewrite prompt with style mode and thinking settings.
+- Supports fallback model and retry on transient failures.
 
-### 5.7 Prompt Library
+### 5.7 History
+
+- Auto-saves generated results to history.
+- Search, remove record, delete associated file, and double-click to apply.
+
+### 5.8 Prompt Library
 
 - Save reusable prompts with thumbnails.
-- Search, apply, and delete entries.
-- Assign current preview image as prompt thumbnail.
-- Prompt thumbnails are decoupled from history files.
+- Search, apply, delete, and assign thumbnail from current preview.
+- Prompt thumbnails are now independent from history files.
 
-### 5.8 Image Split
+### 5.9 Image Split
 
-- Configure rows/columns with interactive UI controls.
-- Supports custom X/Y ratios.
-- Supports split preview, run split, and open split output directory.
-- Includes split tile grid preview.
+- Split by rows/columns.
+- Supports custom X/Y split ratios.
+- Split preview and final split output are both supported.
+
+### 5.10 Viewport Overlay Alignment
+
+- When showing viewport overlay, the panel first restores the linked captured pose, then overlays the image.
+- If absolute paths differ in format, pose lookup falls back to filename matching for better robustness.
+- The workflow no longer depends on spawning/locking camera actors.
 
 ---
 
@@ -108,11 +120,10 @@ Notes:
 
 Default location:
 
-- `Project/Saved/DoubaoSeedream45/outputs`
-- `Project/Saved/DoubaoSeedream45/history.json`
-- `Project/Saved/DoubaoSeedream45/prompt_library.json`
-- `Project/Saved/DoubaoSeedream45/thumbnails`
-- `Project/Saved/DoubaoSeedream45/prompt_library_thumbnails`
+- `Project/Saved/NanoBanana2/outputs`
+- `Project/Saved/NanoBanana2/history.json`
+- `Project/Saved/NanoBanana2/prompt_library.json`
+- `Project/Saved/NanoBanana2/prompt_library_thumbnails`
 
 ---
 
@@ -126,32 +137,28 @@ Default location:
 - `ProcessQueue`
 - `RewritePrompt`
 
-Note: The generate async action includes a C++ `Cancel()` path; cancel is exposed in the editor panel workflow.
-
 ### 7.2 Blueprint Library Functions
 
 - Paths: `GetDefaultOutputDirectory`, `GetHistoryFilePath`, `GetPromptLibraryFilePath`
-- History: `LoadHistory`, `SaveHistoryRecords`, `SearchHistory`, `RemoveHistoryByFilePath`, `ClearHistory`, `DeleteGeneratedFile`
+- History: `LoadHistory`, `SearchHistory`, `RemoveHistoryByFilePath`, `ClearHistory`, `DeleteGeneratedFile`
 - Prompt library: `LoadPromptLibrary`, `SavePromptToLibrary`, `SearchPromptLibrary`, `RemovePromptFromLibrary`
 - Validation/models: `IsValidAspectRatio`, `GetSupportedAspectRatios`, `GetSupportedModels`
 - Cost: `EstimateCostCNY`
-- Image tools: `SplitImage`, `GetBestThumbnailPathForImage`
+- Image tools: `SplitImage`
 
 ---
 
-## 8. Request Fields (Common)
+## 8. Supported Models and Settings
 
-`FDoubaoSeedream45GenerationRequest` key fields:
+Current supported models:
 
-- `ApiKey`
-- `Prompt`
-- `Model` (default: `doubao-seedream-5-0-260128`)
-- `Resolution` (default: `2k`)
-- `AspectRatio` (default: `Auto`)
-- `ReferenceImagePath` (multiple values supported via `;` `,` or newline)
-- `OutputDirectory`
-- `bWatermark`
-- `MaxRetries`
+- `gemini-3.1-flash-image-preview`
+- `gemini-3-pro-image-preview`
+- `gemini-2.5-flash-image`
+
+Supported aspect ratios:
+
+- `Auto`, `1:1`, `9:16`, `16:9`, `3:4`, `4:3`, `3:2`, `2:3`, `5:4`, `4:5`, `21:9`
 
 ---
 
@@ -159,26 +166,28 @@ Note: The generate async action includes a C++ `Cancel()` path; cancel is expose
 
 ### Q1: Can I generate without reference images?
 
-Yes. Prompt-only generation is supported.
+Yes. Prompt-only generation is fully supported.
 
-### Q2: Are URL references supported?
+### Q2: Why do I see `DecompressImage failed` in logs?
 
-Yes. URL and local references can be mixed.
+Usually a local image decode failure (corrupt file, unsupported payload, or invalid path).
 
-### Q3: Why can I delete history and prompt library independently?
+### Q3: If I delete history, will prompt thumbnails disappear?
 
-Prompt thumbnails are stored and managed independently, so deleting history does not break prompt library thumbnails.
+No. Prompt thumbnails are stored independently in `prompt_library_thumbnails`.
 
-### Q4: What about `bCountTokens`?
+### Q4: What to check when generation fails?
 
-Current Doubao image APIs do not expose Gemini-style token counters directly; token-related values may be unavailable or compatibility placeholders.
+1. API key validity  
+2. Network reachability to Gemini endpoints  
+3. Model/parameter correctness  
+4. Output directory write permission
 
 ---
 
 ## 10. Best Practices
 
-- Keep only relevant references enabled for each request.
-- Use queue mode for batch jobs and rely on retries for transient failures.
-- Organize prompt library entries by theme/style for fast reuse.
-- Periodically clean old outputs in `Saved/DoubaoSeedream45/outputs`.
-
+- Keep reusable prompt templates in the prompt library.
+- Use queue mode for batch production.
+- Validate composition with lower resolution first, then upscale.
+- Periodically clean old outputs and history to control `Saved` size.
